@@ -2,6 +2,7 @@
 
 (() => {
   const el = id => document.getElementById(id);
+  const revision = new URL(document.currentScript.src).search;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const compact = matchMedia("(max-width: 760px)");
@@ -14,7 +15,7 @@
   let readerBytes;
 
   async function fetchBytes(file) {
-    const response = await fetch("./" + file + "?v=" + encodeURIComponent(document.querySelector(".version").textContent), { credentials: "omit" });
+    const response = await fetch("./" + file + revision, { credentials: "omit" });
     if (!response.ok) throw new Error("fetch");
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.length < 44) throw new Error("format");
