@@ -14,7 +14,7 @@
   let readerBytes;
 
   async function fetchBytes(file) {
-    const response = await fetch("./" + file, { credentials: "omit" });
+    const response = await fetch("./" + file + "?v=" + encodeURIComponent(document.querySelector(".version").textContent), { credentials: "omit" });
     if (!response.ok) throw new Error("fetch");
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.length < 44) throw new Error("format");
