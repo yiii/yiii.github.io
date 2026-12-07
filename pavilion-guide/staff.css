@@ -3,6 +3,8 @@
 .languages button[aria-pressed="true"] { background: var(--green); color: white; }
 .languages button:focus-visible { outline-offset: -3px; }
 .bookhead { padding-bottom: 30px; }
+.downloads { margin-top: 17px; }
+#pdf-status { font-size: 14px; color: var(--muted); }
 #lead { max-width: 47em; margin: 0; font-size: clamp(17px, 2vw, 21px); color: var(--muted); }
 #guide-title:focus { outline: none; }
 #links { margin: 0; padding: 0 0 12px; list-style: none; }
@@ -18,9 +20,16 @@
 #articles li::marker { font-weight: 650; color: var(--green); }
 #articles li + li { margin-top: 8px; }
 #articles p:last-child { margin-bottom: 0; }
+#articles dl { margin: 0 0 18px; }
+#articles dt { margin-top: 16px; font-weight: 700; color: var(--green); }
+#articles dd { margin: 3px 0 0; line-height: 1.55; }
 .screen { margin-top: 16px; }
 .screen summary { width: fit-content; padding: 4px 2px; color: var(--green); text-decoration: underline; text-underline-offset: 3px; font-weight: 550; }
 .screen img { display: block; border-radius: 5px; border: 1px solid var(--line); margin-top: 10px; }
+#articles .callouts { list-style: none; padding: 0; margin: 10px 0 0; counter-reset: marks; }
+#articles .callouts li { display: flex; gap: 8px; align-items: baseline; font-size: 15px; padding: 0; counter-increment: marks; }
+#articles .callouts li + li { margin-top: 3px; }
+#articles .callouts li::before { content: counter(marks); flex-shrink: 0; width: 19px; height: 19px; border-radius: 50%; text-align: center; color: #241d11; background: #ffcf62; font: 700 12px/19px Arial, sans-serif; }
 @media (max-width: 760px) {
   .languages button { padding: 7px 9px; }
   .bookhead { padding-top: 30px; padding-bottom: 18px; }
@@ -28,7 +37,7 @@
   #index { margin-bottom: 5px; }
 }
 @media print {
-  .tools, #index, .screen { display: none; }
+  .tools, .downloads, #index { display: none; }
   .masthead, #articles, #articles section + section { border-color: #aaa; }
   .bar { height: 34px; }
   .bookhead, .layout, .bar { padding-inline: 0; }

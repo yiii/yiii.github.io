@@ -9,12 +9,14 @@
       hosts: "Host guide", mediator: "Mediator guide", brand: "Pavilion P34", language: "Guide language",
       prompt: "Enter the staff password to open this guide.", password: "Password", show: "Show", hide: "Hide",
       open: "Open guide", lock: "Lock", contents: "In this guide", opening: "Opening…",
+      pdf: "Download PDF", preparing: "Preparing PDF…", pdfError: "Couldn’t load the PDF.", retry: "Retry",
       incorrect: "Incorrect password. Try again.", unavailable: "Couldn’t open the guide. Check the connection and try again."
     },
     ru: {
       hosts: "Справочник хоста", mediator: "Справочник медиатора", brand: "Павильон P34", language: "Язык справочника",
       prompt: "Введите пароль, чтобы открыть справочник.", password: "Пароль", show: "Показать", hide: "Скрыть",
       open: "Открыть справочник", lock: "Закрыть", contents: "Содержание", opening: "Открываем…",
+      pdf: "Скачать PDF", preparing: "Готовим PDF…", pdfError: "Не удалось загрузить PDF.", retry: "Повторить",
       incorrect: "Неверный пароль. Попробуйте ещё раз.", unavailable: "Не удалось открыть справочник. Проверьте соединение и попробуйте ещё раз."
     }
   };
@@ -23,6 +25,8 @@
   let guide = null;
   let message = "";
   let encrypted = null;
+  let activeKey = null;
+  const downloads = new Map();
   const text = () => labels[language];
 
   function renderLabels() {
@@ -52,7 +56,7 @@
     byId("lead").textContent = intro;
     byId("links").replaceChildren();
     byId("articles").replaceChildren();
-    for (const [id, title, html, imageName, screenLabel, alt] of sections) {
+    for (const [id, title, html, imageName, screenLabel, alt, callouts] of sections) {
       const link = document.createElement("a");
       link.href = "#" + id;
       link.textContent = title;
@@ -79,11 +83,65 @@
         img.src = guide.images[imageName];
         img.alt = alt;
         details.append(summary, img);
+        if (callouts) {
+          const key = document.createElement("ol");
+          key.className = "callouts";
+          for (const label of callouts) {
+            const item = document.createElement("li");
+            item.textContent = label;
+            key.append(item);
+          }
+          details.append(key);
+        }
         section.append(details);
       }
       byId("articles").append(section);
     }
+    if (guide.pdfs && byId("pdf")) preparePdf();
   }
+
+  function decryptBytes(key, context, bytes) {
+    return crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: bytes.subarray(16, 28), additionalData: new TextEncoder().encode(context) },
+      key, bytes.subarray(28)
+    );
+  }
+
+  async function loadPdf(lang) {
+    const response = await fetch(guide.pdfs[lang].path, { credentials: "omit" });
+    if (!response.ok) throw new Error("PDF download failed");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const clear = await decryptBytes(activeKey, "pavilion-guide/" + role + "/pdf/" + lang, bytes);
+    return URL.createObjectURL(new Blob([clear], { type: "application/pdf" }));
+  }
+
+  async function preparePdf() {
+    const lang = language;
+    const link = byId("pdf");
+    link.removeAttribute("href");
+    link.setAttribute("aria-disabled", "true");
+    link.download = guide.pdfs[lang].filename;
+    byId("pdf-label").textContent = text().pdf;
+    byId("pdf-status").textContent = text().preparing;
+    byId("pdf-retry").hidden = true;
+    byId("pdf-retry").textContent = text().retry;
+    if (!downloads.has(lang)) downloads.set(lang, loadPdf(lang));
+    const pending = downloads.get(lang);
+    try {
+      const url = await pending;
+      if (language !== lang) return;
+      link.href = url;
+      link.removeAttribute("aria-disabled");
+      byId("pdf-status").textContent = "";
+    } catch {
+      if (downloads.get(lang) === pending) downloads.delete(lang);
+      if (language !== lang) return;
+      byId("pdf-status").textContent = text().pdfError;
+      byId("pdf-retry").hidden = false;
+    }
+  }
+
+  byId("pdf-retry")?.addEventListener("click", preparePdf);
 
   async function readGuide(password) {
     if (!encrypted) {
@@ -99,11 +157,10 @@
       { name: "PBKDF2", salt: encrypted.subarray(0, 16), iterations: 600000, hash: "SHA-256" },
       material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
     );
-    const clear = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv: encrypted.subarray(16, 28), additionalData: encoder.encode("pavilion-guide/" + role) },
-      key, encrypted.subarray(28)
-    );
-    return JSON.parse(new TextDecoder().decode(clear));
+    const clear = await decryptBytes(key, "pavilion-guide/" + role, encrypted);
+    const parsed = JSON.parse(new TextDecoder().decode(clear));
+    activeKey = key;
+    return parsed;
   }
 
   byId("languages").addEventListener("click", event => {

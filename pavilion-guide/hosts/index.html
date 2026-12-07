@@ -10,10 +10,10 @@
   <title>Host guide · Pavilion P34</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../style.css">
-  <link rel="stylesheet" href="../staff.css">
-  <script defer src="../staff.js"></script>
+  <link rel="stylesheet" href="../staff.css?v=2">
+  <script defer src="../staff.js?v=2"></script>
 </head>
-<body data-role="hosts" data-payload="./guide.bin?v=f32a9feabb36">
+<body data-role="hosts" data-payload="./guide.bin?v=e574d6c3e8d4">
   <header class="masthead">
     <div class="bar">
       <div class="brand"><span class="mark" aria-hidden="true"></span><span id="brand">Pavilion P34</span></div>
@@ -42,7 +42,12 @@
     </div>
   </main>
   <main id="reader" hidden>
-    <div class="bookhead"><h1 id="guide-title" tabindex="-1"></h1><p id="lead"></p></div>
+    <div class="bookhead"><h1 id="guide-title" tabindex="-1"></h1><p id="lead"></p>
+      <div class="downloads">
+        <a id="pdf" class="primary" aria-disabled="true"><span id="pdf-label">Download PDF</span><span aria-hidden="true">↓</span></a>
+        <span id="pdf-status" role="status"></span><button id="pdf-retry" class="text-btn" type="button" hidden>Retry</button>
+      </div>
+    </div>
     <div class="layout">
       <nav id="index" aria-labelledby="contents-title"><details id="contents" open>
         <summary id="contents-title">In this guide</summary><ul id="links"></ul>
