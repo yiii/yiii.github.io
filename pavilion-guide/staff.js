@@ -1,0 +1,169 @@
+"use strict";
+
+(() => {
+  const byId = id => document.getElementById(id);
+  const role = document.body.dataset.role;
+  const compact = matchMedia("(max-width: 760px)");
+  const labels = {
+    en: {
+      hosts: "Host guide", mediator: "Mediator guide", brand: "Pavilion P34", language: "Guide language",
+      prompt: "Enter the staff password to open this guide.", password: "Password", show: "Show", hide: "Hide",
+      open: "Open guide", lock: "Lock", contents: "In this guide", opening: "Opening…",
+      incorrect: "Incorrect password. Try again.", unavailable: "Couldn’t open the guide. Check the connection and try again."
+    },
+    ru: {
+      hosts: "Справочник хоста", mediator: "Справочник медиатора", brand: "Павильон P34", language: "Язык справочника",
+      prompt: "Введите пароль, чтобы открыть справочник.", password: "Пароль", show: "Показать", hide: "Скрыть",
+      open: "Открыть справочник", lock: "Закрыть", contents: "Содержание", opening: "Открываем…",
+      incorrect: "Неверный пароль. Попробуйте ещё раз.", unavailable: "Не удалось открыть справочник. Проверьте соединение и попробуйте ещё раз."
+    }
+  };
+
+  let language = "en";
+  let guide = null;
+  let message = "";
+  let encrypted = null;
+  const text = () => labels[language];
+
+  function renderLabels() {
+    const t = text();
+    document.documentElement.lang = language;
+    document.title = t[role] + " · " + t.brand;
+    byId("brand").textContent = t.brand;
+    byId("gate-title").textContent = t[role];
+    byId("prompt").textContent = t.prompt;
+    byId("pass-label").textContent = t.password;
+    byId("reveal").textContent = byId("pass").type === "password" ? t.show : t.hide;
+    byId("open-label").textContent = t.open;
+    byId("lock").textContent = t.lock;
+    byId("contents-title").textContent = t.contents;
+    byId("languages").setAttribute("aria-label", t.language);
+    for (const button of byId("languages").children) {
+      button.setAttribute("aria-pressed", String(button.dataset.lang === language));
+    }
+    byId("status").textContent = message ? t[message] : "";
+    byId("status").classList.toggle("error", message === "incorrect" || message === "unavailable");
+  }
+
+  function renderGuide() {
+    const { intro, sections } = guide[language];
+    const openImages = new Set([...byId("articles").querySelectorAll("details[open]")].map(d => d.closest("section").id));
+    byId("guide-title").textContent = text()[role];
+    byId("lead").textContent = intro;
+    byId("links").replaceChildren();
+    byId("articles").replaceChildren();
+    for (const [id, title, html, imageName, screenLabel, alt] of sections) {
+      const link = document.createElement("a");
+      link.href = "#" + id;
+      link.textContent = title;
+      const item = document.createElement("li");
+      item.append(link);
+      byId("links").append(item);
+
+      const section = document.createElement("section");
+      section.id = id;
+      const heading = document.createElement("h2");
+      heading.tabIndex = -1;
+      heading.textContent = title;
+      const body = document.createElement("div");
+      // The markup is authored with the guide and authenticated by AES-GCM.
+      body.innerHTML = html;
+      section.append(heading, body);
+      if (imageName) {
+        const details = document.createElement("details");
+        details.className = "screen";
+        details.open = openImages.has(id);
+        const summary = document.createElement("summary");
+        summary.textContent = screenLabel;
+        const img = document.createElement("img");
+        img.src = guide.images[imageName];
+        img.alt = alt;
+        details.append(summary, img);
+        section.append(details);
+      }
+      byId("articles").append(section);
+    }
+  }
+
+  async function readGuide(password) {
+    if (!encrypted) {
+      const response = await fetch(document.body.dataset.payload, { credentials: "omit" });
+      if (!response.ok) throw new Error("Guide download failed");
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (bytes.length < 44) throw new Error("Incomplete guide");
+      encrypted = bytes;
+    }
+    const encoder = new TextEncoder();
+    const material = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: encrypted.subarray(0, 16), iterations: 600000, hash: "SHA-256" },
+      material, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+    );
+    const clear = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: encrypted.subarray(16, 28), additionalData: encoder.encode("pavilion-guide/" + role) },
+      key, encrypted.subarray(28)
+    );
+    return JSON.parse(new TextDecoder().decode(clear));
+  }
+
+  byId("languages").addEventListener("click", event => {
+    const next = event.target.closest("button")?.dataset.lang;
+    if (!next || next === language) return;
+    language = next;
+    renderLabels();
+    if (guide) renderGuide();
+  });
+
+  byId("reveal").addEventListener("click", () => {
+    const input = byId("pass");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    byId("reveal").setAttribute("aria-pressed", String(show));
+    renderLabels();
+  });
+
+  byId("unlock").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (byId("submit").disabled) return;
+    byId("submit").disabled = true;
+    message = "opening";
+    renderLabels();
+    try {
+      guide = await readGuide(byId("pass").value);
+      renderGuide();
+      byId("pass").value = "";
+      byId("gate").hidden = true;
+      byId("reader").hidden = false;
+      byId("lock").hidden = false;
+      byId("contents").open = !compact.matches;
+      message = "";
+      const target = byId(location.hash.slice(1));
+      const heading = target?.matches("#articles section") ? target.firstElementChild : byId("guide-title");
+      heading.focus();
+    } catch (error) {
+      guide = null;
+      message = error.name === "OperationError" ? "incorrect" : "unavailable";
+      if (message === "incorrect") {
+        byId("pass").focus();
+        byId("pass").select();
+      }
+    } finally {
+      byId("submit").disabled = false;
+      renderLabels();
+    }
+  });
+
+  byId("links").addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    if (compact.matches) byId("contents").open = false;
+    byId(link.hash.slice(1)).firstElementChild.focus({ preventScroll: true });
+  });
+  byId("lock").addEventListener("click", () => {
+    history.replaceState(null, "", location.pathname);
+    location.reload();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && guide) location.reload();
+  });
+})();

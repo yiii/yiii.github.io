@@ -1,0 +1,41 @@
+.languages { display: flex; border: 1px solid #9aafa7; border-radius: 6px; overflow: hidden; }
+.languages button { border: 0; padding: 8px 12px; color: var(--green); background: transparent; font: 600 14px/1.4 var(--mono); }
+.languages button[aria-pressed="true"] { background: var(--green); color: white; }
+.languages button:focus-visible { outline-offset: -3px; }
+.bookhead { padding-bottom: 30px; }
+#lead { max-width: 47em; margin: 0; font-size: clamp(17px, 2vw, 21px); color: var(--muted); }
+#guide-title:focus { outline: none; }
+#links { margin: 0; padding: 0 0 12px; list-style: none; }
+#links a { display: block; padding: 8px 6px; font-size: 15px; line-height: 1.4; }
+#links a::before { content: none; }
+#articles { max-width: 760px; }
+#articles section { padding: 24px 0; scroll-margin-top: 16px; }
+#articles section + section { border-top: 1px solid var(--line); }
+#articles h2 { font-size: clamp(25px, 3vw, 36px); margin: 0 0 16px; }
+#articles p, #articles li { line-height: 1.6; }
+#articles ol { padding-left: 1.55em; margin: 0; }
+#articles li { padding-left: .25em; }
+#articles li::marker { font-weight: 650; color: var(--green); }
+#articles li + li { margin-top: 8px; }
+#articles p:last-child { margin-bottom: 0; }
+.screen { margin-top: 16px; }
+.screen summary { width: fit-content; padding: 4px 2px; color: var(--green); text-decoration: underline; text-underline-offset: 3px; font-weight: 550; }
+.screen img { display: block; border-radius: 5px; border: 1px solid var(--line); margin-top: 10px; }
+@media (max-width: 760px) {
+  .languages button { padding: 7px 9px; }
+  .bookhead { padding-top: 30px; padding-bottom: 18px; }
+  #articles section { padding: 20px 0; }
+  #index { margin-bottom: 5px; }
+}
+@media print {
+  .tools, #index, .screen { display: none; }
+  .masthead, #articles, #articles section + section { border-color: #aaa; }
+  .bar { height: 34px; }
+  .bookhead, .layout, .bar { padding-inline: 0; }
+  .bookhead { padding-block: 14px; }
+  .layout { display: block; padding-bottom: 0; }
+  #articles { max-width: none; }
+  #articles section { padding: 8px 0; break-inside: avoid; }
+  #articles h2 { font-size: 17pt; margin-bottom: 4pt; }
+  #articles li, #articles p { font-size: 11pt; line-height: 1.35; }
+}
