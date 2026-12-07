@@ -6,14 +6,16 @@
   const compact = matchMedia("(max-width: 760px)");
   const labels = {
     en: {
-      hosts: "Host guide", mediator: "Mediator guide", language: "Guide language",
+      hosts: "Host guide", mediator: "Mediator guide", technician: "Technician guide", language: "Guide language",
+      roles: "Staff guides", names: { hosts: "Host", mediator: "Mediator", technician: "Technician" },
       prompt: "Enter the staff password to open this guide.", password: "Password", show: "Show", hide: "Hide",
       open: "Open guide", lock: "Lock", contents: "In this guide", opening: "Opening…",
       pdf: "Download PDF", preparing: "Preparing PDF…", pdfError: "Couldn’t load the PDF.", retry: "Retry",
       incorrect: "Incorrect password. Try again.", unavailable: "Couldn’t open the guide. Check the connection and try again."
     },
     ru: {
-      hosts: "Справочник хоста", mediator: "Справочник медиатора", language: "Язык справочника",
+      hosts: "Справочник хоста", mediator: "Справочник медиатора", technician: "Справочник техника", language: "Язык справочника",
+      roles: "Справочники по ролям", names: { hosts: "Хост", mediator: "Медиатор", technician: "Техник" },
       prompt: "Введите пароль, чтобы открыть справочник.", password: "Пароль", show: "Показать", hide: "Скрыть",
       open: "Открыть справочник", lock: "Закрыть", contents: "Содержание", opening: "Открываем…",
       pdf: "Скачать PDF", preparing: "Готовим PDF…", pdfError: "Не удалось загрузить PDF.", retry: "Повторить",
@@ -21,7 +23,7 @@
     }
   };
 
-  let language = "en";
+  let language = new URLSearchParams(location.search).get("lang") === "ru" ? "ru" : "en";
   let guide = null;
   let message = "";
   let encrypted = null;
@@ -41,6 +43,16 @@
     byId("lock").textContent = t.lock;
     byId("contents-title").textContent = t.contents;
     byId("languages").setAttribute("aria-label", t.language);
+    const roleLinks = byId("roles");
+    if (roleLinks) {
+      roleLinks.setAttribute("aria-label", t.roles);
+      for (const link of roleLinks.children) {
+        const destination = link.dataset.guide;
+        link.textContent = t.names[destination];
+        link.href = "../" + destination + "/" + (language === "ru" ? "?lang=ru" : "");
+        if (destination === role) link.setAttribute("aria-current", "page");
+      }
+    }
     for (const button of byId("languages").children) {
       button.setAttribute("aria-pressed", String(button.dataset.lang === language));
     }
@@ -222,4 +234,5 @@
   window.addEventListener("pageshow", event => {
     if (event.persisted && guide) location.reload();
   });
+  renderLabels();
 })();

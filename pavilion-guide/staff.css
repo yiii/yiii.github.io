@@ -1,5 +1,9 @@
 .brand { text-decoration: none; color: var(--ink); }
 .brand:hover { text-decoration: underline; }
+.role-links { display: flex; gap: 18px; max-width: 1256px; margin: auto; padding: 0 clamp(20px,5vw,72px) 10px; }
+.role-links a { color: var(--muted); font-size: 14px; text-decoration: none; }
+.role-links a:hover, .role-links a[aria-current="page"] { color: var(--green); text-decoration: underline; text-underline-offset: .3em; }
+.role-links a[aria-current="page"] { font-weight: 700; }
 .languages { display: flex; border: 1px solid #9aafa7; border-radius: 6px; overflow: hidden; }
 .languages button { border: 0; padding: 8px 12px; color: var(--green); background: transparent; font: 600 14px/1.4 var(--mono); }
 .languages button[aria-pressed="true"] { background: var(--green); color: white; }
@@ -39,7 +43,7 @@
   #index { margin-bottom: 5px; }
 }
 @media print {
-  .tools, .downloads, #index { display: none; }
+  .tools, .downloads, #index, .role-links { display: none; }
   .masthead, #articles, #articles section + section { border-color: #aaa; }
   .bar { height: 34px; }
   .bookhead, .layout, .bar { padding-inline: 0; }
