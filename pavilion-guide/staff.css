@@ -1,3 +1,5 @@
+.brand { text-decoration: none; color: var(--ink); }
+.brand:hover { text-decoration: underline; }
 .languages { display: flex; border: 1px solid #9aafa7; border-radius: 6px; overflow: hidden; }
 .languages button { border: 0; padding: 8px 12px; color: var(--green); background: transparent; font: 600 14px/1.4 var(--mono); }
 .languages button[aria-pressed="true"] { background: var(--green); color: white; }

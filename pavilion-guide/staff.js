@@ -6,14 +6,14 @@
   const compact = matchMedia("(max-width: 760px)");
   const labels = {
     en: {
-      hosts: "Host guide", mediator: "Mediator guide", brand: "Pavilion P34", language: "Guide language",
+      hosts: "Host guide", mediator: "Mediator guide", language: "Guide language",
       prompt: "Enter the staff password to open this guide.", password: "Password", show: "Show", hide: "Hide",
       open: "Open guide", lock: "Lock", contents: "In this guide", opening: "Opening…",
       pdf: "Download PDF", preparing: "Preparing PDF…", pdfError: "Couldn’t load the PDF.", retry: "Retry",
       incorrect: "Incorrect password. Try again.", unavailable: "Couldn’t open the guide. Check the connection and try again."
     },
     ru: {
-      hosts: "Справочник хоста", mediator: "Справочник медиатора", brand: "Павильон P34", language: "Язык справочника",
+      hosts: "Справочник хоста", mediator: "Справочник медиатора", language: "Язык справочника",
       prompt: "Введите пароль, чтобы открыть справочник.", password: "Пароль", show: "Показать", hide: "Скрыть",
       open: "Открыть справочник", lock: "Закрыть", contents: "Содержание", opening: "Открываем…",
       pdf: "Скачать PDF", preparing: "Готовим PDF…", pdfError: "Не удалось загрузить PDF.", retry: "Повторить",
@@ -32,8 +32,7 @@
   function renderLabels() {
     const t = text();
     document.documentElement.lang = language;
-    document.title = t[role] + " · " + t.brand;
-    byId("brand").textContent = t.brand;
+    document.title = t[role] + " · UBI Pavilion";
     byId("gate-title").textContent = t[role];
     byId("prompt").textContent = t.prompt;
     byId("pass-label").textContent = t.password;
