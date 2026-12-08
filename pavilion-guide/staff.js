@@ -62,7 +62,7 @@
 
   function renderGuide() {
     const { intro, sections } = guide[language];
-    const openImages = new Set([...byId("articles").querySelectorAll("details[open]")].map(d => d.closest("section").id));
+    const collapsedImages = new Set([...byId("articles").querySelectorAll(".screen:not([open])")].map(d => d.closest("section").id));
     byId("guide-title").textContent = text()[role];
     byId("lead").textContent = intro;
     byId("links").replaceChildren();
@@ -87,7 +87,7 @@
       if (imageName) {
         const details = document.createElement("details");
         details.className = "screen";
-        details.open = openImages.has(id);
+        details.open = !collapsedImages.has(id);
         const summary = document.createElement("summary");
         summary.textContent = screenLabel;
         const img = document.createElement("img");
